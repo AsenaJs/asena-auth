@@ -14,6 +14,10 @@
     "./testing": {
       "types": "./dist/testing.d.ts",
       "import": "./dist/testing.js"
+    },
+    "./arch": {
+      "types": "./dist/arch.d.ts",
+      "import": "./dist/arch.js"
     }
   },
   "files": [
@@ -63,7 +67,7 @@
     "check:fix": "bun run lint:fix && bun run format"
   },
   "devDependencies": {
-    "@asenajs/asena": "^0.12.2",
+    "@asenajs/asena": "^0.13.2",
     "@changesets/cli": "^3.0.3",
     "@types/bun": "latest",
     "better-auth": "^1.7.14",

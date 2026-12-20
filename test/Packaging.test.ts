@@ -47,15 +47,29 @@ describe('published tarball', () => {
     );
 
     expect(targets).toContain('dist/testing.js');
+    expect(targets).toContain('dist/arch.js');
     expect(packedFiles).toEqual(expect.arrayContaining(targets));
   });
 
-  test('the ./testing subpath resolves for a consumer', async () => {
+  test('the ./arch entry loads core arch types only, so the rules run without importing @asenajs/asena/arch', async () => {
+    const scanner = new Bun.Transpiler({ loader: 'js' });
+    const imported = await Promise.all(
+      ['dist/arch.js', 'dist/lib/arch/authRules.js'].map(async (file) =>
+        scanner.scanImports(await Bun.file(`${packageDir}/${file}`).text()).map((entry) => entry.path),
+      ),
+    );
+
+    expect(imported.flat()).not.toContain('@asenajs/asena/arch');
+    expect(imported.flat()).toContain('@asenajs/asena/auth');
+  });
+
+  test('the ./testing and ./arch subpaths resolve for a consumer', async () => {
     const consumerDir = `${workDir}/consumer`;
 
     await $`mkdir -p ${consumerDir}/node_modules/@asenajs`;
     await $`ln -s ${packageDir} ${consumerDir}/node_modules/${manifest.name}`;
 
     expect(Bun.resolveSync(`${manifest.name}/testing`, consumerDir)).toBe(`${packageDir}/dist/testing.js`);
+    expect(Bun.resolveSync(`${manifest.name}/arch`, consumerDir)).toBe(`${packageDir}/dist/arch.js`);
   });
 });
