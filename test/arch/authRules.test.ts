@@ -68,6 +68,20 @@ class LoginController {
   login() {}
 }
 
+@Controller('/mixed')
+class MixedController {
+  @Public()
+  @Get('/open')
+  open() {}
+
+  @Protected()
+  @Get('/secret')
+  secret() {}
+
+  @Get('/loose')
+  loose() {}
+}
+
 @Controller('/health')
 class HealthController {
   @Get('/')
@@ -229,6 +243,18 @@ describe('routesDeclareAccess (opt-in)', () => {
     expect(routesDeclareAccess(app).check()).toEqual([]);
   });
 
+  test('method marks count without a class mark, so only the unmarked route of the controller is reported', async () => {
+    const app = await load(MixedController);
+
+    expect(violationsOf(routesDeclareAccess(app))).toEqual([
+      {
+        subject: 'GET /mixed/loose (MixedController.loose)',
+        message: 'GET /mixed/loose (MixedController.loose) declares neither @Protected nor @Public',
+        help: undefined,
+      },
+    ]);
+  });
+
   test('an app without routes passes', async () => {
     const app = await load(ReportService, ChatSocket);
 
@@ -252,6 +278,27 @@ describe('authRules.recommended', () => {
 
     expect(authRules.recommended(app).flatMap((rule) => rule.check())).toEqual([]);
     expect(() => app.verify(authRules.recommended(app))).not.toThrow();
+  });
+
+  test('it carries both rules, so an app breaking each of them gets a violation from each', async () => {
+    const app = await load(AppAuth, PartnerController, GuardedChatSocket);
+    const violations = authRules.recommended(app).flatMap((rule) => rule.check());
+
+    expect(violations.map(({ rule, subject }) => ({ rule, subject }))).toEqual([
+      {
+        rule: expect.stringContaining('auth guard marks are only placed on controllers'),
+        subject: 'GuardedChatSocket',
+      },
+      {
+        rule: expect.stringContaining('protected routes are served by a registered auth provider'),
+        subject: 'DELETE /partner/orders/:id (PartnerController.cancel)',
+      },
+      {
+        rule: expect.stringContaining('protected routes are served by a registered auth provider'),
+        subject: 'GET /partner/orders (PartnerController.orders)',
+      },
+    ]);
+    expect(() => app.verify(authRules.recommended(app))).toThrow();
   });
 
   test('an unmarked route does not fail it, because asena-auth leaves unmarked routes public by design', async () => {

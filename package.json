@@ -17,7 +17,8 @@
     },
     "./arch": {
       "types": "./dist/arch.d.ts",
-      "import": "./dist/arch.js"
+      "import": "./dist/arch.js",
+      "default": "./dist/arch.js"
     }
   },
   "files": [

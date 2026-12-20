@@ -71,5 +71,11 @@ describe('published tarball', () => {
 
     expect(Bun.resolveSync(`${manifest.name}/testing`, consumerDir)).toBe(`${packageDir}/dist/testing.js`);
     expect(Bun.resolveSync(`${manifest.name}/arch`, consumerDir)).toBe(`${packageDir}/dist/arch.js`);
+
+    await Bun.write(`${consumerDir}/resolve.cjs`, 'process.stdout.write(require.resolve(process.argv[2]));');
+
+    expect(await $`${process.execPath} resolve.cjs ${`${manifest.name}/arch`}`.cwd(consumerDir).text()).toBe(
+      `${packageDir}/dist/arch.js`,
+    );
   });
 });
