@@ -1,5 +1,11 @@
 # @asenajs/asena-auth
 
+## 1.1.0
+
+### Minor Changes
+
+- b8ea861: Add `@asenajs/asena-auth/arch` architecture rules
+
 ## 1.0.2
 
 ### Patch Changes
